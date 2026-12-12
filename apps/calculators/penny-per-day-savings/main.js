@@ -1,4 +1,6 @@
 var PennyPerDaySavings = function(){
+    const F = typeof Finance !== 'undefined' ? Finance : require('../../../public/javascripts/finance.js');
+    const PERIODS_PER_YEAR = { day: 365, week: 52 };
     const DEFAULT_PLAN = { start: 1, step: 1, days: 365 }; // cents; period n saves start + step*(n-1)
     const PRESETS = {
         penny: { start: 1, step: 1, days: 365, period: 'day' },
@@ -16,14 +18,17 @@ var PennyPerDaySavings = function(){
         const step = int(p.step, -1e7, 1e7, DEFAULT_PLAN.step);
         let days = int(p.days, 1, 3650, DEFAULT_PLAN.days);
         if (step < 0) days = Math.min(days, Math.floor(start / -step) + 1);
-        return { start, step, days, period: p.period === 'week' ? 'week' : 'day' };
+        const rate = Math.min(100, Math.max(0, parseFloat(p.rate) || 0));
+        return { start, step, days, period: p.period === 'week' ? 'week' : 'day', rate };
     };
     const clampDay = (plan, day) => int(day, 1, plan.days, 1);
     const amountOnDay = (plan, day) => plan.start + plan.step * (day - 1);
-    // Sum of an arithmetic series: n*start + step*n(n-1)/2.
-    const totalByDay = (plan, day) => day * plan.start + plan.step * day * (day - 1) / 2;
-    // Cumulative cents at the end of each day, index 0 = day 1.
-    const schedule = plan => Array.from({ length: plan.days }, (_, i) => totalByDay(plan, i + 1));
+    const ratePerPeriod = plan => plan.rate / 100 / PERIODS_PER_YEAR[plan.period];
+    // Cumulative cents at the end of each period (including interest), index 0 = period 1.
+    const schedule = plan => F.compound(Array.from({ length: plan.days }, (_, i) => amountOnDay(plan, i + 1)), ratePerPeriod(plan));
+    // Without interest this is the arithmetic series n*start + step*n(n-1)/2; with interest it comes from the schedule.
+    const totalByDay = (plan, day) =>
+        plan.rate ? schedule({ ...plan, days: day })[day - 1] : day * plan.start + plan.step * day * (day - 1) / 2;
     // First day the cumulative total reaches targetCents, or null if the plan never gets there.
     const dayReachingTarget = (plan, targetCents) => {
         if (!(targetCents > 0)) return null;
@@ -35,19 +40,15 @@ var PennyPerDaySavings = function(){
         return { today: toDollars(amountOnDay(plan, d)), total: toDollars(totalByDay(plan, d)) };
     };
     // Scale chart points into a width x height box (y grows downward); yMax is the top of the chart.
-    const scale = (plan, yMax) => (day, width, height) => {
-        const x = plan.days === 1 ? 0 : (day - 1) / (plan.days - 1) * width;
-        const y = yMax ? height - totalByDay(plan, day) / yMax * height : height;
-        return [+x.toFixed(1), +y.toFixed(1)];
-    };
     const yMaxFor = (plan, targetCents) => Math.max(totalByDay(plan, plan.days), targetCents || 0);
-    const curvePoints = (plan, width, height, targetCents) => {
-        const pos = scale(plan, yMaxFor(plan, targetCents));
-        return Array.from({ length: plan.days }, (_, i) => pos(i + 1, width, height).join(',')).join(' ');
-    };
+    const curvePoints = (plan, width, height, targetCents) =>
+        F.polyline(schedule(plan), width, height, yMaxFor(plan, targetCents));
     const marker = (plan, day, width, height, targetCents) => {
-        const [x, y] = scale(plan, yMaxFor(plan, targetCents))(clampDay(plan, day), width, height);
-        return { x, y };
+        const d = clampDay(plan, day);
+        const yMax = yMaxFor(plan, targetCents);
+        const x = plan.days === 1 ? 0 : (d - 1) / (plan.days - 1) * width;
+        const y = yMax ? height - totalByDay(plan, d) / yMax * height : height;
+        return { x: +x.toFixed(1), y: +y.toFixed(1) };
     };
     // Y position of the target line, or null when there is no target.
     const targetY = (plan, targetCents, height) =>
@@ -59,7 +60,7 @@ var PennyPerDaySavings = function(){
         const field = name => document.getElementsByName(name)[0];
         const cents = name => Math.round(parseFloat(field(name).value) * 100) || 0;
         const read = () => {
-            const plan = normalize({ start: cents('start'), step: cents('step'), days: field('days').value, period: field('period').value });
+            const plan = normalize({ start: cents('start'), step: cents('step'), days: field('days').value, period: field('period').value, rate: field('rate').value });
             return { plan, target: cents('target'), day: field('day').value };
         };
         const applyPreset = key => {
@@ -69,6 +70,7 @@ var PennyPerDaySavings = function(){
             field('step').value = p.step / 100;
             field('days').value = p.days;
             field('period').value = p.period;
+            field('rate').value = 0;
             field('day').value = p.days;
         };
         var calculate = () => {
@@ -91,7 +93,7 @@ var PennyPerDaySavings = function(){
         };
         field('plan').addEventListener('change', () => { applyPreset(field('plan').value); calculate(); });
         document.forms['penny-per-day'].addEventListener('input', e => {
-            if (e.target.name !== 'plan' && e.target.name !== 'day' && e.target.name !== 'target') field('plan').value = 'custom';
+            if (e.target.name !== 'plan' && e.target.name !== 'day' && e.target.name !== 'target' && e.target.name !== 'rate') field('plan').value = 'custom';
             calculate();
         });
         applyPreset('penny');
