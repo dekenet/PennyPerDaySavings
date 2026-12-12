@@ -1,15 +1,23 @@
 var PennyPerDaySavings = function(){
-    const DEFAULT_PLAN = { start: 1, step: 1, days: 365 }; // cents; day n saves start + step*(n-1)
+    const DEFAULT_PLAN = { start: 1, step: 1, days: 365 }; // cents; period n saves start + step*(n-1)
+    const PRESETS = {
+        penny: { start: 1, step: 1, days: 365, period: 'day' },
+        week52: { start: 100, step: 100, days: 52, period: 'week' },
+        week52reverse: { start: 5200, step: -100, days: 52, period: 'week' }
+    };
     const toDollars = cents => (cents / 100).toFixed(2);
     const int = (v, min, max, fallback) => {
         const n = parseInt(v);
         return Number.isNaN(n) ? fallback : Math.min(max, Math.max(min, n));
     };
-    const normalize = (p = {}) => ({
-        start: int(p.start, 0, 1e6, DEFAULT_PLAN.start),
-        step: int(p.step, 0, 1e6, DEFAULT_PLAN.step),
-        days: int(p.days, 1, 3650, DEFAULT_PLAN.days)
-    });
+    // A negative step ends the plan before an amount would drop below zero.
+    const normalize = (p = {}) => {
+        const start = int(p.start, 0, 1e7, DEFAULT_PLAN.start);
+        const step = int(p.step, -1e7, 1e7, DEFAULT_PLAN.step);
+        let days = int(p.days, 1, 3650, DEFAULT_PLAN.days);
+        if (step < 0) days = Math.min(days, Math.floor(start / -step) + 1);
+        return { start, step, days, period: p.period === 'week' ? 'week' : 'day' };
+    };
     const clampDay = (plan, day) => int(day, 1, plan.days, 1);
     const amountOnDay = (plan, day) => plan.start + plan.step * (day - 1);
     // Sum of an arithmetic series: n*start + step*n(n-1)/2.
@@ -49,10 +57,19 @@ var PennyPerDaySavings = function(){
         const W = 600, H = 300;
         const el = id => document.getElementById(id);
         const field = name => document.getElementsByName(name)[0];
+        const cents = name => Math.round(parseFloat(field(name).value) * 100) || 0;
         const read = () => {
-            const plan = normalize({ start: field('start').value, step: field('step').value, days: field('days').value });
-            const target = Math.round(parseFloat(field('target').value) * 100) || 0;
-            return { plan, target, day: field('day').value };
+            const plan = normalize({ start: cents('start'), step: cents('step'), days: field('days').value, period: field('period').value });
+            return { plan, target: cents('target'), day: field('day').value };
+        };
+        const applyPreset = key => {
+            const p = PRESETS[key];
+            if (!p) return;
+            field('start').value = p.start / 100;
+            field('step').value = p.step / 100;
+            field('days').value = p.days;
+            field('period').value = p.period;
+            field('day').value = p.days;
         };
         var calculate = () => {
             const { plan, target, day } = read();
@@ -62,7 +79,9 @@ var PennyPerDaySavings = function(){
             const ty = targetY(plan, target, H);
             el('ppd-today').textContent = s.today;
             el('ppd-total').textContent = s.total;
-            el('ppd-goal').textContent = !target ? '' : hit ? `Goal reached on day ${hit}.` : 'Goal not reached with this plan.';
+            const unit = plan.period;
+            el('ppd-goal').textContent = !target ? '' : hit ? `Goal reached on ${unit} ${hit}.` : 'Goal not reached with this plan.';
+            document.querySelectorAll('.ppd-unit').forEach(e => { e.textContent = unit; });
             el('ppd-curve').setAttribute('points', curvePoints(plan, W, H, target));
             el('ppd-marker').setAttribute('cx', m.x);
             el('ppd-marker').setAttribute('cy', m.y);
@@ -70,9 +89,14 @@ var PennyPerDaySavings = function(){
             if (ty !== null) { el('ppd-target').setAttribute('y1', ty); el('ppd-target').setAttribute('y2', ty); }
             field('day').max = plan.days;
         };
-        document.forms['penny-per-day'].addEventListener('input', calculate);
+        field('plan').addEventListener('change', () => { applyPreset(field('plan').value); calculate(); });
+        document.forms['penny-per-day'].addEventListener('input', e => {
+            if (e.target.name !== 'plan' && e.target.name !== 'day' && e.target.name !== 'target') field('plan').value = 'custom';
+            calculate();
+        });
+        applyPreset('penny');
         calculate();
     }
-    return { DEFAULT_PLAN, normalize, amountOnDay, totalByDay, schedule, dayReachingTarget, summary, curvePoints, marker, targetY };
+    return { DEFAULT_PLAN, PRESETS, normalize, amountOnDay, totalByDay, schedule, dayReachingTarget, summary, curvePoints, marker, targetY };
 }();
 if (typeof module !== 'undefined') module.exports = PennyPerDaySavings;

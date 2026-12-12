@@ -5,7 +5,7 @@ const m = require('../apps/calculators/penny-per-day-savings/main.js');
 const penny = m.normalize();
 
 test('default plan is penny-per-day: day 365 totals $667.95', () => {
-  assert.deepStrictEqual(penny, { start: 1, step: 1, days: 365 });
+  assert.deepStrictEqual(penny, { start: 1, step: 1, days: 365, period: 'day' });
   assert.deepStrictEqual(m.summary(penny, 1), { today: '0.01', total: '0.01' });
   assert.deepStrictEqual(m.summary(penny, 365), { today: '3.65', total: '667.95' });
 });
@@ -26,7 +26,7 @@ test('flat plan (step 0) saves the same amount daily', () => {
 });
 
 test('normalize clamps and falls back on bad input', () => {
-  assert.deepStrictEqual(m.normalize({ start: 'abc', step: -5, days: 99999 }), { start: 1, step: 0, days: 3650 });
+  assert.deepStrictEqual(m.normalize({ start: 'abc', step: -5, days: 99999 }), { start: 1, step: -5, days: 1, period: 'day' });
   assert.strictEqual(m.summary(penny, 1000).today, '3.65');
   assert.strictEqual(m.summary(penny, 0).today, '0.01');
 });
@@ -45,4 +45,21 @@ test('chart: marker at corners; target above total rescales the axis', () => {
   assert.strictEqual(m.targetY(penny, 133590, 300), 0);
   assert.strictEqual(m.marker(penny, 365, 600, 300, 133590).y, 150);
   assert.strictEqual(m.targetY(penny, 0, 300), null);
+});
+
+test('52-week challenge totals $1,378; reverse totals the same and ends at $1', () => {
+  const fwd = m.normalize(m.PRESETS.week52);
+  const rev = m.normalize(m.PRESETS.week52reverse);
+  assert.strictEqual(fwd.period, 'week');
+  assert.strictEqual(m.totalByDay(fwd, 52), 137800);
+  assert.strictEqual(rev.days, 52);
+  assert.strictEqual(m.totalByDay(rev, 52), 137800);
+  assert.strictEqual(m.amountOnDay(rev, 1), 5200);
+  assert.strictEqual(m.amountOnDay(rev, 52), 100);
+});
+
+test('negative step stops before amounts go below zero', () => {
+  const plan = m.normalize({ start: 500, step: -200, days: 50 });
+  assert.strictEqual(plan.days, 3);
+  assert.strictEqual(m.amountOnDay(plan, plan.days), 100);
 });
