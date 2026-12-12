@@ -36,7 +36,7 @@ var Finance = function(){
             const y = yMax ? height - v / yMax * height : height;
             return `${x.toFixed(1)},${y.toFixed(1)}`;
         }).join(' ');
-    const dollars = cents => (cents / 100).toFixed(2);
+    const dollars = cents => (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return { compound, mortgagePayment, amortize, polyline, dollars };
 }();
 if (typeof module !== 'undefined') module.exports = Finance;

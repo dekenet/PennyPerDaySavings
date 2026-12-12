@@ -3,6 +3,11 @@ const assert = require('node:assert');
 const F = require('../public/javascripts/finance.js');
 const loan = require('../apps/calculators/loan-calculator/main.js');
 
+test('dollars formats cents with separators and two decimals', () => {
+  assert.strictEqual(F.dollars(137800), '1,378.00');
+  assert.strictEqual(F.dollars(1), '0.01');
+});
+
 test('compound adds interest on the prior balance each period', () => {
   assert.deepStrictEqual(F.compound([100, 100, 100], 0.1), [100, 210, 331]);
   assert.deepStrictEqual(F.compound([100, 100], 0), [100, 200]);

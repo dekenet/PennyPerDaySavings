@@ -39,9 +39,12 @@ var LoanCalculator = function(){
             document.querySelectorAll('.loan-card').forEach(e => { e.style.display = mode === 'card' ? '' : 'none'; });
             const r = plan({ mode, balance: cents('balance'), apr: field('apr').value, years: field('years').value, payment: cents('payment'), extra: cents('extra') });
             el('loan-payment').textContent = F.dollars(r.payment);
+            el('loan-result').classList.toggle('warn', !r.paidOff);
+            el('loan-ymax').textContent = '$' + F.dollars(r.balances[0]);
+            el('loan-xend').textContent = duration(r.months);
             el('loan-result').textContent = r.paidOff ? `Paid off in ${duration(r.months)}.` : 'This payment never pays off the balance.';
             el('loan-interest').textContent = F.dollars(r.totalInterest);
-            el('loan-saved').textContent = r.interestSaved > 0 ? `(saves $${F.dollars(r.interestSaved)} with extra payments)` : '';
+            el('loan-saved').textContent = r.interestSaved > 0 ? `Extra payments save $${F.dollars(r.interestSaved)} in interest.` : '';
             el('loan-curve').setAttribute('points', F.polyline(r.balances, W, H, r.balances[0]));
         };
         document.forms['loan'].addEventListener('input', calculate);

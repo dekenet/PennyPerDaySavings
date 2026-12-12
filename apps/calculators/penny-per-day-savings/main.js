@@ -7,7 +7,7 @@ var PennyPerDaySavings = function(){
         week52: { start: 100, step: 100, days: 52, period: 'week' },
         week52reverse: { start: 5200, step: -100, days: 52, period: 'week' }
     };
-    const toDollars = cents => (cents / 100).toFixed(2);
+    const toDollars = F.dollars;
     const int = (v, min, max, fallback) => {
         const n = parseInt(v);
         return Number.isNaN(n) ? fallback : Math.min(max, Math.max(min, n));
@@ -81,7 +81,10 @@ var PennyPerDaySavings = function(){
             const ty = targetY(plan, target, H);
             el('ppd-today').textContent = s.today;
             el('ppd-total').textContent = s.total;
+            el('ppd-ymax').textContent = '$' + F.dollars(yMaxFor(plan, target));
+            el('ppd-xend').textContent = `${plan.period} ${plan.days}`;
             const unit = plan.period;
+            el('ppd-goal').classList.toggle('warn', !!target && !hit);
             el('ppd-goal').textContent = !target ? '' : hit ? `Goal reached on ${unit} ${hit}.` : 'Goal not reached with this plan.';
             document.querySelectorAll('.ppd-unit').forEach(e => { e.textContent = unit; });
             el('ppd-curve').setAttribute('points', curvePoints(plan, W, H, target));
