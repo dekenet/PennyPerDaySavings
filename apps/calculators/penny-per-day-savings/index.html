@@ -1,11 +1,17 @@
 Penny Per Day Savings
 <form name="penny-per-day">
+    <label>Start (¢) <input name="start" type="number" min="0" value="1"/></label>
+    <label>Daily increase (¢) <input name="step" type="number" min="0" value="1"/></label>
+    <label>Days <input name="days" type="number" min="1" max="3650" value="365"/></label>
+    <label>Goal ($) <input name="target" type="number" min="0" step="0.01" value=""/></label>
     <label>Day <input name="day" type="number" min="1" max="365" value="365"/></label>
-    <p>Saved on that day: $<span name="today">3.65</span></p>
-    <p>Total saved by that day: $<span name="total">667.95</span></p>
+    <p>Saved on that day: $<span id="ppd-today">3.65</span></p>
+    <p>Total saved by that day: $<span id="ppd-total">667.95</span></p>
+    <p id="ppd-goal"></p>
 </form>
-<svg viewBox="-10 -10 620 320" width="100%" role="img" aria-label="Cumulative savings over 365 days">
+<svg viewBox="-10 -10 620 320" width="100%" role="img" aria-label="Cumulative savings over the plan">
     <rect x="0" y="0" width="600" height="300" fill="none" stroke="#CCC"/>
+    <line id="ppd-target" x1="0" x2="600" stroke="#38c" stroke-dasharray="6 4" visibility="hidden"/>
     <polyline id="ppd-curve" fill="none" stroke="#2a7" stroke-width="2"/>
     <circle id="ppd-marker" r="5" fill="#d33"/>
 </svg>
