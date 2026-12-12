@@ -10,13 +10,13 @@ router.get('/', function(req, res, next) {
     c: req.query.c || 0
   });
 });
-router.get('/content/*', function(req, res, next) {
-  var idx = req.params[0];
+router.get('/content/:idx', function(req, res, next) {
+  var idx = req.params.idx;
   var path = './apps/calculators/'+calculators.links[idx]+'/index.html';
   res.send(fs.readFileSync(path));
 });
-router.get('/scripts/*', function(req, res, next) {
-  var idx = req.params[0];
+router.get('/scripts/:idx', function(req, res, next) {
+  var idx = req.params.idx;
   var path = './apps/calculators/'+calculators.links[idx]+'/main.js';
   res.send(fs.readFileSync(path));
 });
