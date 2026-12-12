@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
 const app = require('../app');
 
 let server, base;
@@ -17,9 +18,10 @@ test('home page renders', async () => {
 });
 
 test('penny-per-day content and script are served', async () => {
-  const content = await (await fetch(base + '/content/2')).text();
+  const idx = fs.readdirSync('./apps/calculators').indexOf('penny-per-day-savings');
+  const content = await (await fetch(base + '/content/' + idx)).text();
   assert.match(content, /penny-per-day/);
-  const script = await fetch(base + '/scripts/2');
+  const script = await fetch(base + '/scripts/' + idx);
   assert.strictEqual(script.status, 200);
 });
 
