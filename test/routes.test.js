@@ -25,6 +25,12 @@ test('penny-per-day content and script are served', async () => {
   assert.strictEqual(script.status, 200);
 });
 
+test('budget summary states that debt payments are excluded', async () => {
+  const idx = fs.readdirSync('./apps/calculators').indexOf('budget');
+  const content = await (await fetch(base + '/content/' + idx)).text();
+  assert.match(content, /After expenses, before debt payments/);
+});
+
 test('unknown route returns 404', async () => {
   assert.strictEqual((await fetch(base + '/nope')).status, 404);
 });
