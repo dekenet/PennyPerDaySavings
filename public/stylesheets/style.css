@@ -86,6 +86,22 @@ ul.nav-list li a[selected] { color: var(--ink); border-left-color: var(--sage); 
 .stat .value { font-size: 1.8rem; font-weight: 300; }
 .note { min-height: 1.5em; margin: 0 0 1rem; color: var(--sage); }
 .note.warn { color: var(--rose); }
+.stat.warn .value { color: var(--rose); }
+
+.table-title { margin: 2rem 0 .5rem; font-size: .75rem; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.table-wrap { overflow-x: auto; }
+table.rows { border-collapse: collapse; width: 100%; }
+table.rows th { padding: .3rem .5rem .3rem 0; font-size: .7rem; font-weight: 500; text-align: left; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
+table.rows td { padding: .15rem .5rem .15rem 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.rows input { width: 100%; min-width: 5.5rem; font: inherit; color: var(--ink); background: transparent; border: 0; padding: .3rem 0; }
+table.rows input[type="text"] { min-width: 9rem; }
+table.rows input:focus { outline: none; box-shadow: inset 0 -1px var(--sage); }
+table.rows .derived { color: var(--muted); }
+table.rows .derived.warn { color: var(--rose); }
+button.link { font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 0; padding: .4rem 0; cursor: pointer; }
+button.link:hover { color: var(--ink); }
+.actions { margin-top: 2rem; }
+.actions button { font: inherit; color: #fff; background: var(--sage); border: 0; border-radius: 2px; padding: .5rem 1.5rem; cursor: pointer; }
 
 .chart { width: 100%; height: auto; max-height: 55vh; overflow: visible; }
 .chart .frame { fill: none; stroke: var(--line); }

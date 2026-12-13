@@ -1,0 +1,40 @@
+<h2 class="app-title">Budget</h2>
+<p class="lede">Monthly income, expenses and debts for a year. Budgets are saved as JSON on this computer only, in the app's <code>data</code> folder.</p>
+<form name="budget">
+    <div class="fields">
+        <label>Year <input name="year" type="number" min="1000" max="9999" value="2027"/></label>
+        <label>Round debt payments up to ($) <input name="round" type="number" min="0" step="0.01" value="100"/></label>
+    </div>
+    <div class="stats">
+        <div class="stat"><span class="label">Income / mo</span><span class="value">$<span id="budget-income-total"></span></span></div>
+        <div class="stat"><span class="label">Expenses / mo</span><span class="value">$<span id="budget-expense-total"></span></span></div>
+        <div class="stat" id="budget-left-stat"><span class="label">Left over / mo</span><span class="value">$<span id="budget-left"></span></span></div>
+        <div class="stat"><span class="label">Debt payments / mo</span><span class="value">$<span id="budget-debt-total"></span></span></div>
+    </div>
+    <p id="budget-status" class="note" role="status"></p>
+
+    <h3 class="table-title">Income</h3>
+    <div class="table-wrap"><table class="rows">
+        <thead><tr><th>Name</th><th>Account</th><th>Monthly ($)</th><th></th></tr></thead>
+        <tbody id="budget-income"></tbody>
+    </table></div>
+    <button type="button" class="link" data-add="income">+ Add income</button>
+
+    <h3 class="table-title">Expenses</h3>
+    <div class="table-wrap"><table class="rows">
+        <thead><tr><th>Category</th><th>Name</th><th>Account</th><th>Monthly ($)</th><th></th></tr></thead>
+        <tbody id="budget-expenses"></tbody>
+    </table></div>
+    <button type="button" class="link" data-add="expenses">+ Add expense</button>
+
+    <h3 class="table-title">Debts</h3>
+    <p class="lede">Loan start and term are optional and only apply to fixed-term loans such as a mortgage.</p>
+    <div class="table-wrap"><table class="rows">
+        <thead><tr><th>Name</th><th>Balance ($)</th><th>APR (%)</th><th>Payment ($)</th><th>Extra ($)</th><th>Paying</th><th>Interest / mo</th><th>Paid off</th>
+            <th>Loan start</th><th>Term (months)</th><th>Term ends</th><th></th></tr></thead>
+        <tbody id="budget-debts"></tbody>
+    </table></div>
+    <button type="button" class="link" data-add="debts">+ Add debt</button>
+
+    <div class="actions"><button type="submit">Save</button></div>
+</form>

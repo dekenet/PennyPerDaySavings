@@ -8,7 +8,8 @@ A small financial **planning** tool: model a savings plan or a loan, see the num
 | --- | --- |
 | Savings Plan | Start amount, change per period, number of periods (days or weeks), annual interest and a goal. Presets: penny-per-day (365 days, $667.95), 52-week challenge ($1,378) and its reverse. |
 | Loan Calculator | Mortgage (payment from term) or credit card payoff (payment you choose), with extra monthly payments, total interest and interest saved. |
-| Basic / Graphing | Early prototypes. |
+| Budget | Monthly income, expenses and debts for a year, with what's left over and each debt's payoff date. Edits save to `data/budget-<year>.json`. |
+| Basic / Graphing | Early prototypes. Basic supports editing at the cursor, selection replacement, and pasting expressions. Use `()` or `[]` to group operations, e.g. `2 * [3 + (4 - 1)]`. Within each group, operations still run left to right. |
 
 ## Run
 
@@ -27,6 +28,8 @@ CI runs `npm test` on every pull request.
 apps/calculators/<name>/   index.html + main.js  (auto-listed in the nav, label from folder name)
 public/javascripts/finance.js   shared money math (compound, amortize, mortgagePayment, polyline)
 routes/index.js            serves /content/:i and /scripts/:i for the i-th calculator
+routes/budget.js           GET/PUT /api/budget/:year (this computer only)
+data/                      saved budgets; git-ignored, set PPDS_DATA_DIR to move it
 test/                      node:test suites
 ```
 

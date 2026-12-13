@@ -3,43 +3,66 @@ var BasicCalculator = function(){
     const _input = document.getElementsByName('input')[0];
     const _output = document.getElementsByName('output')[0];
     const _calculate = document.getElementsByName('calculate')[0];
-    _this.addEventListener('submit', e => { e.preventDefault(); return false; });
-    _input.addEventListener('keyup', e => { input(e.key,e) });
-    _calculate.addEventListener('click', e => { calculate(e) });
-    var inputs = [''];
-    var signs = [''];
-    var calculate = (e) => {
-        run = (n1, n2, op) => {
-            // console.log('Run:', n1, n2, op)
-            n1 = parseInt(n1) || 0;
-            n2 = parseInt(n2) || 0;
-            if(!op) return Error('Missing Operand.')
-            switch (op) {
-                case '+': return n1 + n2; break;
-                case '-': return n1 - n2; break;
-                case '*': return n1 * n2; break;
-                case '/': return n1 / n2; break;
-                default: return Error('Unsupported Operand.')
+    const run = (n1, n2, op) => {
+        switch (op) {
+            case '+': return n1 + n2;
+            case '-': return n1 - n2;
+            case '*': return n1 * n2;
+            case '/': return n1 / n2;
+            default: throw new Error('Unsupported Operand.');
+        }
+    };
+    const evaluate = expression => {
+        const newGroup = close => ({ close, value: '', left: 0, op: '' });
+        const parents = [];
+        let group = newGroup('');
+        const addOperand = operand => {
+            const number = typeof operand === 'number' ? operand : parseInt(operand, 10) || 0;
+            if (group.op) {
+                group.value = run(group.left, number, group.op);
+                // Keep legacy integer coercion between operations at the same level.
+                group.left = parseInt(group.value, 10) || 0;
+                group.op = '';
+            } else {
+                group.value = operand;
+                group.left = number;
+            }
+        };
+
+        for (const [token] of expression.matchAll(/\d+|\S/g)) {
+            if ('+-*/'.includes(token)) {
+                if (group.op) addOperand('');
+                group.op = token;
+            } else if (token === ')' || token === ']') {
+                if (token !== group.close || group.value === '' || group.op) return null;
+                const operand = group.value;
+                group = parents.pop();
+                addOperand(operand);
+            } else {
+                if (group.value !== '' && !group.op) return null;
+                if (token === '(' || token === '[') {
+                    parents.push(group);
+                    group = newGroup(token === '(' ? ')' : ']');
+                } else if (/^\d+$/.test(token)) {
+                    addOperand(token);
+                } else {
+                    return null;
+                }
             }
         }
-        _output.innerHTML = inputs.reduce((acc, curr, idx) => {
-            // console.log('Reduce:',acc, curr, signs[idx])
-            if(!signs[idx]) return curr;
-            return run(acc, curr, signs[idx]);
-        },0);
+        if (parents.length) return null;
+        if (group.op) addOperand('');
+        return group.value;
     };
-    var input = (key, e) => {
-        switch(key){
-            case 'Backspace': inputs = inputs.slice(0,-1); signs = signs.slice(0,-1); break;
-            case key.match(/\d/)?.input: inputs[inputs.length-1] += key; break;
-            case key.match(/[\+\-\*\/]/)?.input: signs.push(key) && inputs.push(''); break;
-        }
-        calculate();
-        _input.value=inputs.map( (i,idx) => (signs[idx] ? signs[idx] + ' ' : '') + i ).join(' ');
-        return;
+    const calculate = () => {
+        const result = evaluate(_input.value);
+        _output.innerHTML = result === null ? 'Invalid expression.' : result;
     };
+    _this.addEventListener('submit', e => { e.preventDefault(); return false; });
+    _input.addEventListener('input', calculate);
+    _calculate.addEventListener('click', calculate);
     return {
-        calculate: this.calculate,
-        input: this.input
+        calculate,
+        input: calculate
     }
 }();
